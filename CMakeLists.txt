@@ -16,7 +16,13 @@ set(CMAKE_CXX_COMPILER g++)
 add_executable(qmem main.c qmem.c)
 
 # 添加测试可执行文件
-add_executable(test_qmem test_qmem.c qmem.c)
+add_executable(test_qmem test/test_qmem.c qmem.c)
+target_include_directories(test_qmem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+# 使用内置 memcpy 实现的测试变体（面向无 libc 依赖的嵌入式场景）
+add_executable(test_qmem_nolibc test/test_qmem.c qmem.c)
+target_include_directories(test_qmem_nolibc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(test_qmem_nolibc PRIVATE QMEM_LIBC_UNDEPENDENT)
 
 # 如果有库文件，可以添加库
 # add_library(my_library STATIC my_library.c)
@@ -27,3 +33,4 @@ add_executable(test_qmem test_qmem.c qmem.c)
 # 启用测试
 enable_testing()
 add_test(NAME QMemTests COMMAND test_qmem)
+add_test(NAME QMemTestsNoLibc COMMAND test_qmem_nolibc)
